@@ -1,0 +1,45 @@
+name: backend-ci
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: retodo
+          POSTGRES_USER: retodo
+          POSTGRES_PASSWORD: retodo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U retodo" --health-interval 10s --health-timeout 5s --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install uv
+        run: pipx install uv
+      - name: Install deps
+        working-directory: backend
+        run: uv sync --frozen
+      - name: Lint & format check
+        working-directory: backend
+        run: |
+          uv run ruff format . --check
+          uv run ruff check .
+      - name: Test
+        env:
+          DATABASE_URL: postgres://retodo:retodo@localhost:5432/retodo
+          REDIS_URL: redis://localhost:6379/0
+          DJANGO_SECRET_KEY: test
+        working-directory: backend
+        run: uv run pytest

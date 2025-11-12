@@ -1,0 +1,21 @@
+Metadata-Version: 2.4
+Name: retodo-backend
+Version: 0.1.0
+Summary: ReTodo backend
+Requires-Python: >=3.12
+Requires-Dist: Django<6.0,>=5.0
+Requires-Dist: djangorestframework<4.0,>=3.15
+Requires-Dist: django-filter>=24.2
+Requires-Dist: psycopg[binary]>=3.1
+Requires-Dist: celery<6.0,>=5.3
+Requires-Dist: redis>=5.0
+Requires-Dist: python-dotenv>=1.0
+Requires-Dist: drf-spectacular>=0.27
+Requires-Dist: dj-database-url>=2.1
+Provides-Extra: dev
+Requires-Dist: pytest>=8.1; extra == "dev"
+Requires-Dist: pytest-django>=4.8; extra == "dev"
+Requires-Dist: pytest-celery>=0.0.0; extra == "dev"
+Requires-Dist: pytest-asyncio>=0.23; extra == "dev"
+Requires-Dist: coverage>=7.4; extra == "dev"
+Requires-Dist: ruff>=0.3.0; extra == "dev"

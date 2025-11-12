@@ -1,0 +1,63 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: retodo
+      POSTGRES_USER: retodo
+      POSTGRES_PASSWORD: retodo
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U retodo"]
+      interval: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+
+  backend:
+    build: ./backend
+    depends_on:
+      - db
+      - redis
+    environment:
+      DATABASE_URL: postgres://retodo:retodo@db:5432/retodo
+      REDIS_URL: redis://redis:6379/0
+      DJANGO_DEBUG: "false"
+      DJANGO_SECRET_KEY: change-me
+    ports:
+      - "8000:8000"
+
+  celery:
+    build: ./backend
+    command: celery -A app worker -l info
+    depends_on:
+      - db
+      - redis
+    environment:
+      DATABASE_URL: postgres://retodo:retodo@db:5432/retodo
+      REDIS_URL: redis://redis:6379/0
+      DJANGO_SECRET_KEY: change-me
+
+  beat:
+    build: ./backend
+    command: celery -A app beat -l info
+    depends_on:
+      - db
+      - redis
+    environment:
+      DATABASE_URL: postgres://retodo:retodo@db:5432/retodo
+      REDIS_URL: redis://redis:6379/0
+      DJANGO_SECRET_KEY: change-me
+
+  frontend:
+    build: ./frontend
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
+    ports:
+      - "5173:80"
+
+volumes:
+  db_data:
