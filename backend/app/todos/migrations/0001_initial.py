@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import uuid
 
-from django.db import migrations, models
 import django.db.models.deletion
+from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
@@ -16,7 +16,12 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name="UserProfile",
             fields=[
-                ("id", models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                (
+                    "id",
+                    models.UUIDField(
+                        default=uuid.uuid4, editable=False, primary_key=True, serialize=False
+                    ),
+                ),
                 ("email", models.EmailField(blank=True, max_length=254, null=True, unique=True)),
                 (
                     "google_sub",
@@ -35,13 +40,22 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name="TodoList",
             fields=[
-                ("id", models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                (
+                    "id",
+                    models.UUIDField(
+                        default=uuid.uuid4, editable=False, primary_key=True, serialize=False
+                    ),
+                ),
                 ("device_key", models.UUIDField(blank=True, null=True)),
                 ("name", models.CharField(max_length=120)),
                 (
                     "kind",
                     models.CharField(
-                        choices=[("normal", "Normal"), ("prioritized", "Prioritized"), ("sensitive", "Sensitive")],
+                        choices=[
+                            ("normal", "Normal"),
+                            ("prioritized", "Prioritized"),
+                            ("sensitive", "Sensitive"),
+                        ],
                         default="normal",
                         max_length=20,
                     ),
@@ -64,7 +78,12 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name="Task",
             fields=[
-                ("id", models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                (
+                    "id",
+                    models.UUIDField(
+                        default=uuid.uuid4, editable=False, primary_key=True, serialize=False
+                    ),
+                ),
                 ("title", models.CharField(max_length=255)),
                 ("description", models.TextField(blank=True, null=True)),
                 ("order_index", models.PositiveIntegerField(default=0)),
@@ -75,7 +94,12 @@ class Migration(migrations.Migration):
                 (
                     "priority",
                     models.CharField(
-                        choices=[("none", "None"), ("low", "Low"), ("medium", "Medium"), ("high", "High")],
+                        choices=[
+                            ("none", "None"),
+                            ("low", "Low"),
+                            ("medium", "Medium"),
+                            ("high", "High"),
+                        ],
                         default="none",
                         max_length=10,
                     ),
@@ -95,7 +119,12 @@ class Migration(migrations.Migration):
         migrations.CreateModel(
             name="ReminderLog",
             fields=[
-                ("id", models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
+                (
+                    "id",
+                    models.UUIDField(
+                        default=uuid.uuid4, editable=False, primary_key=True, serialize=False
+                    ),
+                ),
                 ("device_key", models.UUIDField(blank=True, null=True)),
                 ("task_ids", models.JSONField(default=list)),
                 ("sent_at", models.DateTimeField(auto_now_add=True)),
@@ -122,7 +151,9 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name="task",
-            constraint=models.UniqueConstraint(fields=["list", "order_index"], name="task_unique_order_per_list"),
+            constraint=models.UniqueConstraint(
+                fields=["list", "order_index"], name="task_unique_order_per_list"
+            ),
         ),
         migrations.AddIndex(
             model_name="userprofile",
@@ -150,11 +181,15 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="task",
-            index=models.Index(fields=["is_completed", "activated_at"], name="task_completed_activated_idx"),
+            index=models.Index(
+                fields=["is_completed", "activated_at"], name="task_completed_activated_idx"
+            ),
         ),
         migrations.AddIndex(
             model_name="task",
-            index=models.Index(fields=["is_sensitive", "is_completed"], name="task_sensitive_completed_idx"),
+            index=models.Index(
+                fields=["is_sensitive", "is_completed"], name="task_sensitive_completed_idx"
+            ),
         ),
         migrations.AddIndex(
             model_name="reminderlog",

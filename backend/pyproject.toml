@@ -10,9 +10,10 @@ dependencies = [
     "psycopg[binary]>=3.1",
     "celery>=5.3,<6.0",
     "redis>=5.0",
-    "python-dotenv>=1.0",
     "drf-spectacular>=0.27",
     "dj-database-url>=2.1",
+    "pydantic>=2.12.4,<3.0",
+    "pydantic-settings>=2.12.0,<3.0",
 ]
 
 [project.optional-dependencies]

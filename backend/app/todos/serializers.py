@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import uuid
 
-from django.utils import timezone
 from rest_framework import serializers
 
 from .models import ReminderLog, Task, TodoList, UserProfile

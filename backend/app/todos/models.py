@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import uuid
-from typing import Iterable
 
 from django.db import models
 from django.db.models import Q
@@ -84,7 +83,7 @@ class Task(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     list = models.ForeignKey(TodoList, on_delete=models.CASCADE, related_name="tasks")
     title = models.CharField(max_length=255)
-    description = models.TextField(null=True, blank=True)
+    description = models.TextField(blank=True)
     order_index = models.PositiveIntegerField(default=0)
     is_completed = models.BooleanField(default=False)
     activated_at = models.DateTimeField(auto_now_add=True)
@@ -115,6 +114,9 @@ class Task(models.Model):
                 name="task_unique_order_per_list",
             )
         ]
+
+    def __str__(self) -> str:
+        return self.title
 
     def save(self, *args, **kwargs):
         if self.list_id and self.list.kind == TodoList.KIND_SENSITIVE:

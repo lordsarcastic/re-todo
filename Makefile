@@ -17,7 +17,7 @@ fe-check:
 	cd frontend && npx @biomejs/biome check .
 
 be-test:
-	cd backend && uv run pytest
+	docker compose run --rm backend uv run --extra dev pytest
 
 fe-test:
 	cd frontend && npm run test -- --run

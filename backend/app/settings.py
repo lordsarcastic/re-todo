@@ -1,18 +1,16 @@
 from __future__ import annotations
 
-import os
 from datetime import timedelta
-from pathlib import Path
 
 import dj_database_url
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+from app.config import get_settings
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "insecure-dev-key")
-DEBUG = os.environ.get("DJANGO_DEBUG", "true").lower() == "true"
-ALLOWED_HOSTS = [
-    host.strip() for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "*").split(",") if host
-]
+env_settings = get_settings()
+
+SECRET_KEY = env_settings.django_secret_key
+DEBUG = env_settings.django_debug
+ALLOWED_HOSTS = env_settings.django_allowed_hosts
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -58,8 +56,8 @@ WSGI_APPLICATION = "app.wsgi.application"
 ASGI_APPLICATION = "app.asgi.application"
 
 DATABASES = {
-    "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+    "default": dj_database_url.parse(
+        env_settings.database_url,
         conn_max_age=600,
     )
 }
@@ -83,11 +81,11 @@ REST_FRAMEWORK = {
     ],
 }
 
-READD_GRACE_SECONDS = int(os.environ.get("READD_GRACE_SECONDS", "0"))
-REMINDER_LOOKBACK_HOURS = int(os.environ.get("REMINDER_LOOKBACK_HOURS", "3"))
-REMINDER_EMAIL_FROM = os.environ.get("REMINDER_EMAIL_FROM", "no-reply@retodo.local")
+READD_GRACE_SECONDS = env_settings.readd_grace_seconds
+REMINDER_LOOKBACK_HOURS = env_settings.reminder_lookback_hours
+REMINDER_EMAIL_FROM = env_settings.reminder_email_from
 
-REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
+REDIS_URL = env_settings.redis_url
 CELERY_BROKER_URL = REDIS_URL
 CELERY_RESULT_BACKEND = REDIS_URL
 CELERY_ACCEPT_CONTENT = ["json"]

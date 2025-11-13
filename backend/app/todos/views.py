@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import os
-
 from django.db import models, transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -9,9 +7,11 @@ from rest_framework import generics, mixins, status, viewsets
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from app.config import get_settings
+
 from . import services
 from . import tasks as todo_tasks
-from .models import Task, TodoList, UserProfile
+from .models import Task, UserProfile
 from .serializers import (
     CompleteTaskSerializer,
     HealthSerializer,
@@ -51,7 +51,7 @@ class ListTasksView(ActorMixin, generics.ListCreateAPIView):
     queryset = Task.objects.select_related("list")
     created_task: Task | None = None
 
-    def get_serializer_class(self):
+    def get_serializer_class(self) -> TaskCreateSerializer | TaskSerializer:
         if self.request.method == "POST":
             return TaskCreateSerializer
         return TaskSerializer
@@ -163,10 +163,11 @@ class SettingsView(ActorMixin, APIView):
 
 class HealthView(APIView):
     def get(self, request):
+        env_settings = get_settings()
         payload = {
             "ok": True,
-            "version": os.environ.get("APP_VERSION", "dev"),
-            "commit": os.environ.get("APP_COMMIT", "unknown"),
+            "version": env_settings.app_version,
+            "commit": env_settings.app_commit,
         }
         serializer = HealthSerializer(payload)
         return Response(serializer.data)

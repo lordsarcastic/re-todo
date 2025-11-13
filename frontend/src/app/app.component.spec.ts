@@ -1,14 +1,14 @@
-import { fireEvent, screen } from "@testing-library/dom";
 import { render } from "@testing-library/angular";
-import { vi } from "vitest";
+import { fireEvent, screen } from "@testing-library/dom";
 import { of } from "rxjs";
+import { describe, expect, vi, it } from "vitest";
 
 import { ApiService } from "./api.service";
 import { AppComponent } from "./app.component";
 import { SoundService } from "./sound.service";
-
 class ApiServiceStub {
   lists = vi.fn(() => of([]));
+
   createList = vi.fn(() =>
     of({
       id: "1",
@@ -19,6 +19,7 @@ class ApiServiceStub {
       updated_at: "",
     }),
   );
+
   tasks = vi.fn(() => of([]));
   createTask = vi.fn(() => of());
   completeTask = vi.fn(() => of());
@@ -54,7 +55,10 @@ describe("AppComponent", () => {
     input.value = "Focus";
     fireEvent.input(input);
 
-    const form = input.closest("form")!;
+    const form = input.closest("form");
+    if (!form) {
+      throw new Error("form element not found");
+    }
     fireEvent.submit(form);
 
     expect(api.createList).toHaveBeenCalled();

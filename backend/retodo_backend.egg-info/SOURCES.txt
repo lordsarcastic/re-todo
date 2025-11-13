@@ -2,6 +2,7 @@ pyproject.toml
 app/__init__.py
 app/asgi.py
 app/celery.py
+app/config.py
 app/settings.py
 app/urls.py
 app/wsgi.py
